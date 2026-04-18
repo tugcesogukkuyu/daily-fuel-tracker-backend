@@ -1,55 +1,74 @@
 # Daily Fuel Tracker Backend
 
-Node.js + Express.js backend API for the Daily Fuel Tracker mobile application.
+Node.js + Express.js REST API that powers the Daily Fuel Tracker mobile application.
 
-The backend is responsible for authentication, food data delivery, blog content delivery, meal persistence, exercise persistence, exercise catalog search, and water log management. All user-generated records are persisted in PostgreSQL.
+The backend handles authentication, data persistence, and domain-specific operations including meals, exercises, water tracking, food catalog delivery, and blog content management. All user data is stored in PostgreSQL.
+
+---
 
 ## Architecture
 
-The backend is structured around a layered architecture:
+The backend follows a layered architecture:
 
-- **Routes**: endpoint definitions
-- **Controllers**: request/response handling
-- **Services**: business logic
-- **Repositories**: database access
-- **Utils**: shared helpers
-- **Data**: static or curated source data
-- **Scripts**: seed execution layer
+| Layer | Responsibility |
+|---|---|
+| Routes | Define API endpoints |
+| Controllers | Handle request and response lifecycle |
+| Services | Contain business logic |
+| Repositories | Handle database interactions |
+| Utils | Provide shared helper functions |
+| Data | Static or curated data sources |
+| Scripts | Seed and data initialization processes |
 
-The request path is:
+---
+
+## Request Flow
 
 ```text
-Route
-→ Controller
-→ Service
-→ Repository
+Incoming HTTP Request
+→ Route Layer
+→ Controller Layer
+→ Service Layer
+→ Repository Layer
 → PostgreSQL
-→ Response
+→ Response Serialization
+→ Client Response
+```
 
+---
 
-Runtime Domains
-The backend exposes the following domains:
+## Runtime Domains
 
-auth
-foods
-blogs
-meals
-exercises
-exercise catalog search
-water
-Technologies
-Technology	Purpose
-Node.js	Runtime
-Express.js	HTTP framework
-PostgreSQL	Persistent storage
-pg	PostgreSQL client
-bcryptjs	Password hashing
-jsonwebtoken	JWT generation
-dotenv	Environment configuration
-nodemon	Development server reload
+| Domain |
+|---|
+| auth |
+| foods |
+| blogs |
+| meals |
+| exercises |
+| exercise_catalog |
+| water |
 
-Project Structure
+---
 
+## Technologies
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Runtime | Node.js | JavaScript runtime environment |
+| Framework | Express.js | HTTP server and routing |
+| Database | PostgreSQL | Relational data persistence |
+| DB Client | pg | PostgreSQL query interface |
+| Security | bcryptjs | Password hashing |
+| Security | jsonwebtoken | JWT generation and verification |
+| Config | dotenv | Environment variable management |
+| Dev Tooling | nodemon | Auto-restart during development |
+
+---
+
+## Project Structure
+
+```text
 daily_fuel_tracker_backend/
 ├── src/
 │   ├── config/
@@ -101,261 +120,436 @@ daily_fuel_tracker_backend/
 ├── .env.example
 ├── package.json
 └── README.md
+```
 
+---
 
-Features
-user registration
-user login
-JWT-based session issuance
-food catalog delivery
-blog list and blog detail delivery
-meal creation, listing, and deletion
-exercise creation, listing, and deletion
-normalized exercise catalog search
-daily water log retrieval and update
-Environment Variables
-Create a .env file based on .env.example.
+## System Capabilities
 
-Example:
+| Domain | Capability |
+|---|---|
+| Authentication | User registration, login, and JWT-based session issuance |
+| Food Catalog | Delivery of structured and categorized food data |
+| Blog Content | Blog list and detail retrieval |
+| Meal Management | Create, retrieve, and delete user-specific meal records |
+| Exercise Management | Create, retrieve, and delete exercise records |
+| Exercise Catalog | Normalized exercise search with curated results |
+| Hydration Tracking | Retrieve and update daily water logs |
+| Persistence | PostgreSQL-backed storage for all user-generated data |
 
+---
+
+## Environment Configuration
+
+Create a `.env` file based on `.env.example`.
+
+### Environment Variables
+
+| Variable | Description |
+|---|---|
+| PORT | Server port |
+| DATABASE_URL | PostgreSQL connection string |
+| JWT_SECRET | Secret key for JWT signing |
+
+### Example
+
+```env
 PORT=3000
 DATABASE_URL=postgresql://dailyfuel_user:YOUR_PASSWORD@localhost:5432/daily_fuel_tracker
 JWT_SECRET=daily_fuel_tracker_secret_key
+```
 
-Database Setup
-Create the database
+---
+
+## Database Setup
+
+### Create Database
+
 Create a PostgreSQL database named:
 
+```text
 daily_fuel_tracker
-Apply schema
-Run:
+```
 
+---
+
+### Apply Schema
+
+Execute the schema file:
+
+```bash
 database/schema.sql
-through pgAdmin or another PostgreSQL query tool.
+```
 
-Seed strategy
-The project uses two seed approaches.
+Use pgAdmin or any PostgreSQL client.
 
-SQL seed file
-database/seed.sql
-This file is used for:
+---
 
-reset queries
-manual test records
-verification queries
-Script-based seed
-Primary content data is loaded through Node.js seed scripts:
+### Seed Strategy
 
+| Method | Purpose |
+|---|---|
+| SQL Seed (`database/seed.sql`) | Reset queries and manual test data |
+| Script Seed (`npm run seed:*`) | Load structured JSON datasets |
+
+### Seed Commands
+
+```bash
 npm run seed:foods
 npm run seed:blogs
-This approach is used because:
+```
 
-the foods dataset is a large JSON source
-blog content includes structured JSONB payloads
-script-driven loading is easier to maintain than large inline SQL inserts
-Getting Started
-Install dependencies
+## Getting Started
+
+### Installation
+
+```bash
 npm install
-Start in development mode
+```
+
+---
+
+### Run in Development Mode
+
+```bash
 npm run dev
-Start in normal mode
+```
+
+---
+
+### Run in Production Mode
+
+```bash
 npm start
-The API will run on:
+```
 
+---
+
+### Server
+
+The API will be available at:
+
+```text
 http://localhost:3000
+```
+---
 
+## API Endpoints
 
-API Endpoints
-Health
-GET /api/health
-Authentication
-POST /api/auth/register
-POST /api/auth/login
-Foods
-GET /api/foods
-Blogs
-GET /api/blogs
-GET /api/blogs/:slug
-Meals
-GET /api/meals?userId=...&date=...
-POST /api/meals
-DELETE /api/meals/:id
-Exercises
-GET /api/exercises?userId=...&date=...
-POST /api/exercises
-DELETE /api/exercises/:id
-GET /api/exercises/catalog/search?q=...
-Water
-GET /api/water?userId=...&date=...
-PUT /api/water
-API Behavior
-Authentication Flow
+### Health
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/health |
+
+### Authentication
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+
+### Foods
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/foods |
+
+### Blogs
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/blogs |
+| GET | /api/blogs/:slug |
+
+### Meals
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/meals?userId=...&date=... |
+| POST | /api/meals |
+| DELETE | /api/meals/:id |
+
+### Exercises
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/exercises?userId=...&date=... |
+| POST | /api/exercises |
+| DELETE | /api/exercises/:id |
+| GET | /api/exercises/catalog/search?q=... |
+
+### Water
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/water?userId=...&date=... |
+| PUT | /api/water |
+
+---
+
+## API Behavior
+
+### Authentication Flow
+
+```text
 Register
-→ validate email/password/full name
-→ hash password
-→ create user record
-→ generate JWT
-→ return user + token
-Login
-→ find user by email
-→ compare password hash
-→ generate JWT
-→ return user + token
-Meal Flow
-Client sends foodId + mealType + consumedAt
-→ backend creates meal row
-→ meal is associated with user_id and food_id
-→ meals are queried back with food join data
-Exercise Flow
-Client sends name + category + duration + calories + performedAt
-→ backend creates exercise row
-→ exercises are queried per user and per date
-Exercise Catalog Flow
-Client sends search query
-→ backend fetches and caches normalized catalog data
-→ query is matched against normalized exercise names
-→ curated Turkish exercise results are returned
-Water Flow
-Client requests user/date water log
-→ backend returns existing row if present
-→ otherwise returns default water state
-→ updates persist with PUT /api/water
+→ Validate full name, email, and password
+→ Hash password
+→ Create user record
+→ Generate JWT
+→ Return authenticated user and token
 
-Persistence Model
+Login
+→ Find user by email
+→ Compare password hash
+→ Generate JWT
+→ Return authenticated user and token
+```
+
+### Meal Flow
+
+```text
+Client sends foodId, mealType, and consumedAt
+→ Backend validates payload
+→ Meal record is created with user_id and food_id
+→ Meal data is persisted in PostgreSQL
+→ Meals are retrieved with joined food data
+→ Client receives nutrition-aware meal records
+```
+
+### Exercise Flow
+
+```text
+Client sends name, category, duration, calories, and performedAt
+→ Backend validates payload
+→ Exercise record is created for the authenticated user
+→ Exercise data is persisted in PostgreSQL
+→ Records are retrieved per user and per date
+```
+
+### Exercise Catalog Flow
+
+```text
+Client sends search query
+→ Backend loads normalized catalog source
+→ Query is matched against curated exercise metadata
+→ Turkish-facing exercise results are returned
+```
+
+### Water Flow
+
+```text
+Client requests water log for user and date
+→ Backend checks existing water_log record
+→ Existing record is returned or default state is generated
+→ Updates are persisted through PUT /api/water
+```
+---
+
+## Persistence Model
+
 The following records are stored persistently in PostgreSQL:
 
-users
-meals
-exercises
-water_logs
-blogs
-foods
-This ensures that user-generated activity survives application restarts and repeat logins.
+- users
+- meals
+- exercises
+- water_logs
+- blogs
+- foods
 
-Database Schema
-users
-id
-full_name
-email
-password_hash
-created_at
-foods
-id
-name
-category
-serving_label
-calories
-protein
-carbs
-fat
-meals
-id
-user_id
-food_id
-meal_type
-consumed_at
-created_at
-exercises
-id
-user_id
-name
-category
-duration_minutes
-burned_calories
-performed_at
-created_at
-water_logs
-id
-user_id
-log_date
-consumed_milliliter
-target_milliliter
-created_at
-blogs
-id
-slug
-title
-category
-description
-cover_color
-content
-created_at
-Exercise Catalog Design
-The exercise catalog is not exposed as a hardcoded mobile-side list.
+This persistence model ensures that both system-provided content and user-generated records remain available across application restarts and repeated logins.
 
-Instead, the backend provides:
+## Database Schema
 
-normalized exercise naming
-Turkish-facing labels
-category / intensity / calories-per-minute metadata
-search-based retrieval
-This keeps the mobile client lightweight while preserving a controlled and localized catalog layer.
+### users
 
-Development Notes
-repositories isolate SQL access from controllers
-services isolate business rules from transport concerns
-exercise_catalog_helpers.js contains normalization and metadata rules
-exercise_catalog_service.js performs catalog fetch, merge, cache, and search
-meal queries join foods to return complete nutrition data for the client
-water logs are date-scoped and user-scoped
-the backend and mobile client are maintained as separate repositories
-Tested Flows
-user registration
-user login
-food retrieval
-blog list retrieval
-blog detail retrieval
-meal add / list / delete
-exercise add / list / delete
-exercise catalog search
-water get / update
-persistent PostgreSQL-backed reload across repeated logins
+| Column | Description |
+|---|---|
+| id | Primary key |
+| full_name | User full name |
+| email | Unique email address |
+| password_hash | Hashed password |
+| created_at | Record creation timestamp |
 
-Troubleshooting
-Password authentication failed for PostgreSQL user
+### foods
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| name | Food name |
+| category | Food category |
+| serving_label | Serving description |
+| calories | Calorie value |
+| protein | Protein value |
+| carbs | Carbohydrate value |
+| fat | Fat value |
+
+### meals
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| user_id | Related user |
+| food_id | Related food |
+| meal_type | Meal type |
+| consumed_at | Consumption datetime |
+| created_at | Record creation timestamp |
+
+### exercises
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| user_id | Related user |
+| name | Exercise name |
+| category | Exercise category |
+| duration_minutes | Duration in minutes |
+| burned_calories | Estimated burned calories |
+| performed_at | Performance datetime |
+| created_at | Record creation timestamp |
+
+### water_logs
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| user_id | Related user |
+| log_date | Water log date |
+| consumed_milliliter | Consumed water amount |
+| target_milliliter | Daily water target |
+| created_at | Record creation timestamp |
+
+### blogs
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| slug | URL-safe identifier |
+| title | Blog title |
+| category | Blog category |
+| description | Short description |
+| cover_color | UI color metadata |
+| content | Structured content payload |
+| created_at | Record creation timestamp |
+
+---
+
+## Exercise Catalog Design
+
+The exercise catalog is not maintained as a hardcoded mobile-side list.
+
+Instead, the backend provides the following capabilities:
+
+| Capability | Description |
+|---|---|
+| Normalization | Standardizes exercise naming and search matching |
+| Localization | Returns Turkish-facing labels for client presentation |
+| Metadata Enrichment | Provides category, intensity, and calories-per-minute context |
+| Search-Based Retrieval | Returns filtered exercise results based on query input |
+
+This design keeps the mobile client lightweight while centralizing catalog control in the backend.
+
+## Development Notes
+
+- repositories isolate SQL access from controllers
+- services isolate business rules from transport concerns
+- `exercise_catalog_helpers.js` contains normalization and metadata rules
+- `exercise_catalog_service.js` handles catalog loading, merge, cache, and search behavior
+- meal queries join foods to return full nutrition data for the client
+- water logs are scoped by both user and date
+- the backend and mobile client are maintained as separate repositories
+
+## Tested Flows
+
+| Flow | Status |
+|---|---|
+| User registration | Implemented |
+| User login | Implemented |
+| Food retrieval | Implemented |
+| Blog list retrieval | Implemented |
+| Blog detail retrieval | Implemented |
+| Meal add / list / delete | Implemented |
+| Exercise add / list / delete | Implemented |
+| Exercise catalog search | Implemented |
+| Water get / update | Implemented |
+| Persistent PostgreSQL-backed reload across repeated logins | Implemented |
+
+---
+
+## Troubleshooting
+
+### PostgreSQL authentication failed
+
 Verify that:
 
-the PostgreSQL user exists
-the password in .env is correct
-the database name matches daily_fuel_tracker
-API returns connection refused from mobile client
+- the PostgreSQL user exists
+- the password in `.env` is correct
+- the database name matches `daily_fuel_tracker`
+
+---
+
+### API connection refused from mobile client
+
 Verify that:
 
-the backend process is running
-port 3000 is available
-the mobile app points to the correct base URL
-Data exists in database but is not visible in the app
+- the backend process is running
+- port `3000` is available
+- the mobile app points to the correct base URL
+
+---
+
+### Data exists in database but not visible in app
+
 Verify that:
 
-the same user account is logging in
-the selected date matches the stored record date
-the mobile client is calling the correct date-scoped endpoint
-Seed data is missing
+- the same user account is used
+- the selected date matches the stored record date
+- the mobile client is calling the correct date-scoped endpoint
+
+---
+
+### Seed data is missing
+
 Run:
 
+```bash
 npm run seed:foods
 npm run seed:blogs
-Schema SQL shows editor warnings
-If the SQL executes successfully in pgAdmin, editor warnings are likely caused by SQL dialect parsing in the IDE rather than actual PostgreSQL syntax failures.
+```
 
-Current Status
-Core backend development is complete.
+---
 
-Completed areas:
+### SQL editor warnings
 
-PostgreSQL integration
-authentication endpoints
-food catalog delivery
-blog delivery
-meals module
-exercises module
-exercise catalog normalization and search
-water log module
-seed scripts
-mobile app integration support
-Remaining work is mainly operational:
+If SQL executes successfully in pgAdmin, warnings are likely caused by IDE SQL dialect parsing rather than actual PostgreSQL errors.
 
-production deployment
-environment hardening
-optional middleware expansion
-logging / monitoring improvements
+---
+
+## Current Status
+
+| Area | Status |
+|---|---|
+| PostgreSQL integration | Completed |
+| Authentication module | Completed |
+| Food catalog delivery | Completed |
+| Blog module | Completed |
+| Meals module | Completed |
+| Exercises module | Completed |
+| Exercise catalog search | Completed |
+| Water log module | Completed |
+| Seed scripts | Completed |
+| Mobile integration support | Completed |
+
+### Remaining Work
+
+- production deployment
+- environment hardening
+- optional middleware expansion
+- logging and monitoring improvements
+
+---
+
+## License
+
+MIT
